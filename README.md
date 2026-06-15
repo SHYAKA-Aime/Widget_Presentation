@@ -1,17 +1,20 @@
-# slider_demo
+# Color Mixer
 
-A new Flutter project.
+A small app that mixes a color using three **Slider** widgets (Red, Green, Blue).
 
-## Getting Started
+## Run it
 
-This project is a starting point for a Flutter application.
+```bash
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+## The three slider attributes I'm showing
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **min / max** — each slider goes from 0 to 255 (one color channel).
+- **activeColor** — colors the filled part of the track to match the channel.
+- **divisions** — snaps the slider to fixed steps (turn on the Snap switch).
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Screenshot
+
+![Color Mixer screenshot](screenshot.png)
