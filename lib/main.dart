@@ -26,33 +26,25 @@ class ThermostatPage extends StatefulWidget {
 }
 
 class _ThermostatPageState extends State<ThermostatPage> {
-  // The target temperature in Celsius. This is the value the Slider controls.
   double _temp = 22.0;
 
-  // Lowest and highest temperatures the thermostat allows.
   static const double _minTemp = 16.0;
   static const double _maxTemp = 30.0;
 
-  // A colour that follows the temperature: cool blue when low, warm red when
-  // high. We reuse it for the background, the icon and the slider's track.
   Color get _tempColor {
-    final t = (_temp - _minTemp) / (_maxTemp - _minTemp); // 0.0 .. 1.0
+    final t = (_temp - _minTemp) / (_maxTemp - _minTemp);
     if (t < 0.5) {
-      // Cold -> comfortable: blue to green.
       return Color.lerp(Colors.blue, Colors.teal, t * 2)!;
     }
-    // Comfortable -> hot: green to deep orange/red.
     return Color.lerp(Colors.teal, Colors.deepOrange, (t - 0.5) * 2)!;
   }
 
-  // The icon shown above the temperature reading.
   IconData get _icon {
-    if (_temp <= 19) return Icons.ac_unit; // snowflake
-    if (_temp <= 25) return Icons.wb_sunny; // sun
-    return Icons.local_fire_department; // flame
+    if (_temp <= 19) return Icons.ac_unit;
+    if (_temp <= 25) return Icons.wb_sunny;
+    return Icons.local_fire_department;
   }
 
-  // A short status word describing the current setting.
   String get _status {
     if (_temp <= 19) return 'Cold';
     if (_temp <= 25) return 'Comfortable';
@@ -62,7 +54,6 @@ class _ThermostatPageState extends State<ThermostatPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // The background gently follows the temperature colour.
       backgroundColor: _tempColor.withValues(alpha: 0.12),
       appBar: AppBar(
         title: const Text('Smart Thermostat'),
@@ -76,7 +67,6 @@ class _ThermostatPageState extends State<ThermostatPage> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // ---- Big animated temperature read-out -----------------
                 AnimatedContainer(
                   duration: const Duration(milliseconds: 200),
                   width: 240,
@@ -118,16 +108,12 @@ class _ThermostatPageState extends State<ThermostatPage> {
                 ),
                 const SizedBox(height: 48),
 
-                // ---- The Slider that drives everything -----------------
                 Slider(
                   value: _temp,
                   min: _minTemp,
                   max: _maxTemp,
-                  // 28 steps over a 14-degree range = snap to every 0.5°C.
                   divisions: 28,
-                  // The floating bubble shown while dragging.
                   label: '${_temp.toStringAsFixed(1)}°C',
-                  // Track colour follows the temperature.
                   activeColor: _tempColor,
                   onChanged: (value) => setState(() => _temp = value),
                 ),
