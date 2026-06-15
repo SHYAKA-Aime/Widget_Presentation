@@ -1,4 +1,4 @@
-// Basic widget tests for the Color Mixer demo.
+// Basic widget tests for the Smart Thermostat demo.
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -6,23 +6,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:slider_demo/main.dart';
 
 void main() {
-  testWidgets('shows three sliders and a hex preview', (tester) async {
-    await tester.pumpWidget(const ColorMixerApp());
+  testWidgets('shows one slider and the starting temperature', (tester) async {
+    await tester.pumpWidget(const ThermostatApp());
 
-    // One Slider per colour channel.
-    expect(find.byType(Slider), findsNWidgets(3));
-
-    // The preview label shows the starting colour (#50A0DC = 80,160,220).
-    expect(find.text('#50A0DC'), findsOneWidget);
+    expect(find.byType(Slider), findsOneWidget);
+    expect(find.text('22.0°C'), findsOneWidget);
+    expect(find.text('Comfortable'), findsOneWidget);
   });
 
-  testWidgets('dragging a slider updates the hex preview', (tester) async {
-    await tester.pumpWidget(const ColorMixerApp());
+  testWidgets('dragging the slider changes the temperature', (tester) async {
+    await tester.pumpWidget(const ThermostatApp());
 
-    // Drag the first (Red) slider to the right and confirm the hex changes.
-    await tester.drag(find.byType(Slider).first, const Offset(200, 0));
+    await tester.drag(find.byType(Slider), const Offset(300, 0));
     await tester.pump();
 
-    expect(find.text('#50A0DC'), findsNothing);
+    // After dragging right, it should no longer read the starting value.
+    expect(find.text('22.0°C'), findsNothing);
   });
 }

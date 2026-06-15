@@ -1,191 +1,151 @@
 import 'package:flutter/material.dart';
 
 void main() {
-  runApp(const ColorMixerApp());
+  runApp(const ThermostatApp());
 }
 
-class ColorMixerApp extends StatelessWidget {
-  const ColorMixerApp({super.key});
+class ThermostatApp extends StatelessWidget {
+  const ThermostatApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Color Mixer',
+      title: 'Smart Thermostat',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.indigo),
-      home: const ColorMixerPage(),
+      theme: ThemeData(useMaterial3: true, colorSchemeSeed: Colors.teal),
+      home: const ThermostatPage(),
     );
   }
 }
 
-class ColorMixerPage extends StatefulWidget {
-  const ColorMixerPage({super.key});
+class ThermostatPage extends StatefulWidget {
+  const ThermostatPage({super.key});
 
   @override
-  State<ColorMixerPage> createState() => _ColorMixerPageState();
+  State<ThermostatPage> createState() => _ThermostatPageState();
 }
 
-class _ColorMixerPageState extends State<ColorMixerPage> {
-  // The three colour channels. Each one is driven by its own Slider.
-  double _red = 80;
-  double _green = 160;
-  double _blue = 220;
+class _ThermostatPageState extends State<ThermostatPage> {
+  // The target temperature in Celsius. This is the value the Slider controls.
+  double _temp = 22.0;
 
-  // When true, the sliders use `divisions` so the thumb snaps to fixed steps
-  // and shows a value `label`. We toggle this live during the talk.
-  bool _snap = false;
+  // Lowest and highest temperatures the thermostat allows.
+  static const double _minTemp = 16.0;
+  static const double _maxTemp = 30.0;
 
-  // Build the live colour from the current channel values.
-  Color get _mixedColor =>
-      Color.fromARGB(255, _red.round(), _green.round(), _blue.round());
-
-  // Format the colour as a #RRGGBB hex string for the preview label.
-  String get _hex {
-    String two(int v) => v.toRadixString(16).padLeft(2, '0').toUpperCase();
-    return '#${two(_red.round())}${two(_green.round())}${two(_blue.round())}';
+  // A colour that follows the temperature: cool blue when low, warm red when
+  // high. We reuse it for the background, the icon and the slider's track.
+  Color get _tempColor {
+    final t = (_temp - _minTemp) / (_maxTemp - _minTemp); // 0.0 .. 1.0
+    if (t < 0.5) {
+      // Cold -> comfortable: blue to green.
+      return Color.lerp(Colors.blue, Colors.teal, t * 2)!;
+    }
+    // Comfortable -> hot: green to deep orange/red.
+    return Color.lerp(Colors.teal, Colors.deepOrange, (t - 0.5) * 2)!;
   }
 
-  // Pick black or white text depending on how bright the mixed colour is,
-  // so the hex code stays readable on top of it.
-  Color get _readableTextColor {
-    final brightness = (_red * 0.299 + _green * 0.587 + _blue * 0.114);
-    return brightness > 150 ? Colors.black : Colors.white;
+  // The icon shown above the temperature reading.
+  IconData get _icon {
+    if (_temp <= 19) return Icons.ac_unit; // snowflake
+    if (_temp <= 25) return Icons.wb_sunny; // sun
+    return Icons.local_fire_department; // flame
+  }
+
+  // A short status word describing the current setting.
+  String get _status {
+    if (_temp <= 19) return 'Cold';
+    if (_temp <= 25) return 'Comfortable';
+    return 'Hot';
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // The background gently follows the temperature colour.
+      backgroundColor: _tempColor.withValues(alpha: 0.12),
       appBar: AppBar(
-        title: const Text('Color Mixer'),
-        actions: [
-          // Live toggle for the `divisions` + `label` demo.
-          Row(
-            children: [
-              const Text('Snap'),
-              Switch(
-                value: _snap,
-                onChanged: (value) => setState(() => _snap = value),
-              ),
-            ],
-          ),
-        ],
+        title: const Text('Smart Thermostat'),
+        backgroundColor: Colors.transparent,
       ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
-          child: ListView(
+          child: Padding(
             padding: const EdgeInsets.all(24),
-            children: [
-              // ---- Live preview box -------------------------------------
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 150),
-                height: 180,
-                decoration: BoxDecoration(
-                  color: _mixedColor,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.2),
-                      blurRadius: 12,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  _hex,
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 2,
-                    color: _readableTextColor,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // ---- Big animated temperature read-out -----------------
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  width: 240,
+                  height: 240,
+                  decoration: BoxDecoration(
+                    color: _tempColor,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: _tempColor.withValues(alpha: 0.4),
+                        blurRadius: 30,
+                        spreadRadius: 4,
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(_icon, color: Colors.white, size: 48),
+                      const SizedBox(height: 8),
+                      Text(
+                        '${_temp.toStringAsFixed(1)}°C',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 48,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        _status,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          letterSpacing: 2,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 32),
+                const SizedBox(height: 48),
 
-              // ---- The three Slider widgets -----------------------------
-              _ChannelSlider(
-                label: 'Red',
-                value: _red,
-                color: Colors.red,
-                snap: _snap,
-                onChanged: (value) => setState(() => _red = value),
-              ),
-              _ChannelSlider(
-                label: 'Green',
-                value: _green,
-                color: Colors.green,
-                snap: _snap,
-                onChanged: (value) => setState(() => _green = value),
-              ),
-              _ChannelSlider(
-                label: 'Blue',
-                value: _blue,
-                color: Colors.blue,
-                snap: _snap,
-                onChanged: (value) => setState(() => _blue = value),
-              ),
-            ],
+                // ---- The Slider that drives everything -----------------
+                Slider(
+                  value: _temp,
+                  min: _minTemp,
+                  max: _maxTemp,
+                  // 28 steps over a 14-degree range = snap to every 0.5°C.
+                  divisions: 28,
+                  // The floating bubble shown while dragging.
+                  label: '${_temp.toStringAsFixed(1)}°C',
+                  // Track colour follows the temperature.
+                  activeColor: _tempColor,
+                  onChanged: (value) => setState(() => _temp = value),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('${_minTemp.toStringAsFixed(0)}°C'),
+                      Text('${_maxTemp.toStringAsFixed(0)}°C'),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
-    );
-  }
-}
-
-/// A single labelled colour channel built around the [Slider] widget.
-///
-/// This is where the three presented properties live:
-///   * activeColor  -> tints the filled part of the track to the channel colour
-///   * min / max    -> sets the value range to 0..255 (one byte per channel)
-///   * divisions    -> when snapping, locks the thumb to fixed steps and, with
-///                     `label`, shows a floating value bubble while dragging
-class _ChannelSlider extends StatelessWidget {
-  const _ChannelSlider({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.snap,
-    required this.onChanged,
-  });
-
-  final String label;
-  final double value;
-  final Color color;
-  final bool snap;
-  final ValueChanged<double> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        SizedBox(
-          width: 52,
-          child:
-              Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-        ),
-        Expanded(
-          child: Slider(
-            value: value,
-            min: 0,
-            max: 255,
-            // No divisions = smooth dragging. 16 divisions = snap to 16 steps.
-            divisions: snap ? 16 : null,
-            // The bubble only appears when `divisions` is set.
-            label: value.round().toString(),
-            activeColor: color,
-            onChanged: onChanged,
-          ),
-        ),
-        SizedBox(
-          width: 40,
-          child: Text(
-            value.round().toString(),
-            textAlign: TextAlign.right,
-          ),
-        ),
-      ],
     );
   }
 }
