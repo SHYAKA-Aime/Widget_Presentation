@@ -18,5 +18,5 @@ flutter run
 - **activeColor** — the filled track follows the temperature color (blue to red).
 
 ## Screenshot
+<img width="678" height="1078" alt="image" src="https://github.com/user-attachments/assets/8fc66c87-f261-43da-9cc3-bfd2bc359e7f" />
 
-![Smart Thermostat screenshot](screenshot.png)
