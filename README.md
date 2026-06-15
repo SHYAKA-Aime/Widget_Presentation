@@ -18,5 +18,5 @@ flutter run
 - **activeColor**: the filled track follows the temperature color (blue to red).
 
 ## Screenshot
-<img width="678" height="1078" alt="image" src="https://github.com/user-attachments/assets/8fc66c87-f261-43da-9cc3-bfd2bc359e7f" />
+<img width="677" height="1077" alt="image" src="https://github.com/user-attachments/assets/6156f0de-dbe6-4199-9e79-091a2c449cc3" />
 
